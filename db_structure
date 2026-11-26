@@ -1,0 +1,242 @@
+Table Market {
+  id integer [primary key, unique]
+  macroregion varchar
+  country varchar
+  region varchar
+  city varchar
+  digital_market varchar
+  created_at timestamp
+  updated_at timestamp
+}
+Enum LegalForm {
+  INDIVIDUAL
+  SELF_EMPLOYED
+  SOLE_PROPRIETOR
+  LEGAL_ENTITY
+}
+Enum Channel {
+  contextual_advertising
+  targeted_advertising
+  display_advertising
+  influencer_marketing
+  SEO
+  GEO
+  AIO
+  owned_platforms
+  SMM
+  content_platforms
+  email
+  SMS
+  RCS_messages
+  Push_notifications
+  In_app
+  messaging_apps
+  chatbots
+  widgets
+  calls
+  voice_bots
+  video_consultations
+  CPA_network
+  affiliate_marketing
+  marketplaces
+  classifieds
+  geoservices
+  review_sites
+  referral_programs
+  physical_points
+  transit_advertising
+  outdoor_advertising
+  Media
+  BTL
+  events
+  direct_mail
+  direct
+  untagged_traffic
+  dark_social
+}
+Table Channel {
+  id integer [primary key, unique]
+  channel Channel
+  created_at timestamp
+  updated_at timestamp
+}
+Enum Sector {
+  information_technology
+  financials
+  consumer_discretionary
+  consumer_staples
+  health_care
+  industrials
+  communication_services
+  energy
+  materials
+  real_estate
+  utilities
+}
+Table Sector {
+  id integer [primary key, unique]
+  subject_id integer [ref: > Subject.id, not null]
+  sector Sector [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+Enum Industry {
+  software_and_saas
+  it_services_and_consulting
+  technology_hardware
+  semiconductors
+  banking
+  financial_services_and_fintech
+  insurance
+  automobiles_and_components
+  apparel_and_luxury_goods
+  consumer_durables_and_home
+  hospitality_and_restaurants
+  retail_and_ecommerce
+  food_and_beverages
+  household_and_personal_products
+  food_and_staples_retailing
+  healthcare_providers_and_services
+  healthcare_equipment
+  pharmaceuticals_and_biotech
+  construction_and_engineering
+  machinery_and_equipment
+  transportation_and_logistics
+  commercial_and_professional_services
+  telecommunication_services
+  media_and_advertising
+  entertainment_and_gaming
+  oil_gas_and_consumable_fuels
+  energy_equipment_and_services
+  chemicals
+  construction_materials_and_packaging
+  metals_and_mining
+  real_estate_management_and_development
+  equity_reits
+  electric_gas_water_utilities
+  independent_power_and_renewables
+}
+Table Industry {
+  id integer [primary key, unique]
+  sector_id integer [ref: > Sector.id, not null]
+  industry Industry [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+Enum BusinessSegment {
+  B2B
+  B2C
+  B2G
+}
+Enum FulfillmentModel {
+  FBO
+  FBS
+  DBS
+}
+Enum PriceSegment {
+  MASS_MARKET
+  ECONOMY
+  MIDDLE_UP
+  PREMIUM
+  LUXURY
+}
+Enum BrandType {
+  MANUFACTURER
+  PRIVATE_LABEL
+  LICENSED
+  FRANCHISE
+  CO_BRANDED [note: '']
+}
+Enum Archetype{
+  CREATOR
+  CAREGIVER 
+  RULER
+  HERO
+  OUTLAW
+  MAGICIAN
+  EVERYMAN
+  LOVER
+  JESTER
+  INNOCENT
+  EXPLORER
+  SAGE
+}
+Table Archetype {
+  id integer [primary key, unique]
+  brand_id integer [ref: > Brand.id, not null]
+  archetype Archetype
+  share float [note: 'доля архетипа в общей куче']
+  created_at timestamp
+  updated_at timestamp
+}
+Table Brand_aliase {
+  id integer [primary key, unique]
+  brand_id integer [ref: > Brand.id, not null]
+  brand_name varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+Table Brand {
+  id integer [primary key, unique]
+  brand_name varchar [not null]
+  parent_brand_id integer [unique, note: 'Идентификатор родительского бренда в этой базе']
+  manufacturer_id integer [unique, note: 'Производитель бренда']
+  price_segment PriceSegment
+  origin_country_code varchar [note: 'код страны происхождения бренда по стандарту ISO']
+  slogan varchar [not null]
+  geo_id integer [not null]
+  brand_type BrandType [not null]
+  brand_essence varchar [not null]
+  USP varchar [not null]
+  target_audience_id integer [not null]
+  mission varchar [note: 'Глобальная цель существования и принципы, которыми руководствуется компания'] 
+  registered_at timestamp [note: 'дата регистрации бренда']
+  tone_of_voice varchar [note: 'Правила и стиль общения с аудиторией в текстах и поддержке']
+  brand_awareness float [note: 'доля целевой аудитории, которая узнает бренд']
+  loyalty float [note: 'Готовность клиентов возвращаться и рекомендовать бренд другим']
+  associations varchar [note: 'Устойчивые слова, образы и эмоции, которые возникают у людей при упоминании названия']
+  created_at timestamp
+  updated_at timestamp
+}
+Table Product {
+  id integer [primary key, unique]
+  vendor_id integer [ref: > Vendor.id, not null]
+  sku varchar [note: 'артикул']
+  barcode varchar [note: 'GTIN']
+
+  created_at timestamp
+  updated_at timestamp
+}
+Table Vendor {
+  id integer [primary key, unique]
+  fulfillment_model FulfillmentModel
+  registered_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+Table Subject {
+  id integer [primary key, unique]
+  market_id integer [ref: > Market.id, not null]
+  public_name varchar [not null]
+  geo_id integer
+  primary_language varchar [not null]
+  primary_contact Channel [note: 'Основной способ идентификации во внешней среде']
+  market_tier float [note: 'Относительный размер субъекта на рынке']
+  market_focus BusinessSegment
+  legal_status LegalForm [not null]
+  is_resident bool 
+  created_at timestamp
+  updated_at timestamp
+}
+Table Object {
+  id integer [primary key, unique]
+  Market_id integer [ref: > Market.id, not null]
+  created_at timestamp
+  updated_at timestamp
+}
+Table Infrastructure {
+  id integer [primary key, unique]
+  Market_id integer [ref: - Market.id, unique]
+  created_at timestamp
+  updated_at timestamp
+}
