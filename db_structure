@@ -1,4 +1,3 @@
-
 Table Market {
   id integer [primary key, unique]
   macroregion varchar
@@ -164,16 +163,9 @@ Enum Archetype{
 }
 Table Archetype {
   id integer [primary key, unique]
-  brand_id integer [ref: > Brand.id,ref: > Brand_character.id, not null]
+  brand_id integer [ref: > Brand_emotional_attributes.id,ref: > Brand_character.id, not null]
   archetype Archetype
   share float [note: 'доля архетипа в общей куче']
-  created_at timestamp
-  updated_at timestamp
-}
-Table Brand_aliase {
-  id integer [primary key, unique]
-  brand_id integer [ref: > Brand.id, not null]
-  brand_name varchar [not null]
   created_at timestamp
   updated_at timestamp
 }
@@ -198,7 +190,7 @@ Enum Temperament {
 }
 Table Brand_character {
   id integer [primary key, unique]
-  brand_id integer [ref: - Brand.id, unique]
+  brand_physycal_attributes_id integer [ref: - Brand_physycal_attributes.id, unique]
   name varchar [not null]
   origin varchar [note: 'Откуда герой появился, где живет, чем занимался до встречи с брендом и как в него попал']
   age integer
@@ -227,42 +219,55 @@ Table Brand_character {
   behavioral_taboos varchar [note: 'Темы, шутки, эмоции и действия, которые герою категорически запрещены']
   visual_limitations jsonb [note: 'Правила масштабирования, запрет на искажение пропорций, недопустимые цветовые сочетания и требования к охранному полю вокруг фигуры']
   evolution varchar [note: 'Насколько сильно персонаж может меняться со временем']
-
   created_at timestamp
   updated_at timestamp
 }
 Table Brand_physycal_attributes {
   id integer [primary key, unique]
+  brand_id integer [ref: - Brand.id, unique]
+  brand_name varchar [not null]
   logo_url varchar [note: 'путь на диске с логотипом']
   logo_vector_url varchar [note: 'ссылка на исходник логотипа в векторном формате (SVG, AI, EPS) для печати и масштабирования']
+  color_palette jsonb [note: 'фирменная цветовая палитра']
+  typography jsonb
+  graphic_constants jsonb [note: 'фирменные узоры, рамки, иконки, иллюстрации, плашки']
+  video_style jsonb 
+  photo_style jsonb
+  physical_environment jsonb [note: 'описание дизайна физических точек']
+  digital_interface jsonb 
+  slogan varchar [not null]
+  tone_of_voice varchar [note: 'Правила и стиль общения с аудиторией в текстах и поддержке']
+  audio_logo_url varchar [note: 'путь на диске с аудиологотипом'] 
+  jingle_url varchar
+  voice_brend varchar [note: 'фирменный голос']
+  background_music varchar [note: 'специально подобранные плейлисты, звучащие в залах, кафе или офисах']
+  signature_scent varchar [note: 'фирменный аромат']
+  created_at timestamp
+  updated_at timestamp
+}
+Table Brand_emotional_attributes {
+  id integer [primary key, unique]
+  values varchar [note: 'принципы, за которые выступает компания']
+  mission varchar [note: 'Глобальная цель существования и принципы, которыми руководствуется компания'] 
+  brand_essence varchar [not null, note: 'чувства, которые испытывает человек при контакте с брендом']
+  legend varchar [note: 'легенда и история']
+  cultural_code varchar [note: 'культурный код и атмосфера']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table Brand {
+  id integer [primary key, unique]
+  parent_brand_id integer [unique, note: 'Идентификатор родительского бренда в этой базе']
+  manufacturer_id integer [unique, note: 'Производитель бренда']
+  origin_country_code varchar [note: 'код страны происхождения бренда по стандарту ISO']
   registration_number varchar [note: 'официальный номер свидетельства о регистрации товарного знака']
   application_number varchar [note: 'если знак проходит экспертизу']
   status RegistrationStatus [note: 'этап оформления товарного знака']
   expiry_date timestamp [note: 'дата истечения товарного знака']
   owner_name varchar [note: 'наименование правообладателя']
-
-  color_palette jsonb [note: 'фирменная цветовая палитра']
-  typography jsonb
-
-  created_at timestamp
-  updated_at timestamp
-}
-Table Brand {
-  id integer [primary key, unique]
-  brand_name varchar [not null]
-  parent_brand_id integer [unique, note: 'Идентификатор родительского бренда в этой базе']
-  manufacturer_id integer [unique, note: 'Производитель бренда']
-  price_segment PriceSegment
-  origin_country_code varchar [note: 'код страны происхождения бренда по стандарту ISO']
-  slogan varchar [not null]
-  geo_id integer [not null]
   brand_type BrandType [not null]
-  brand_essence varchar [not null]
-  USP varchar [not null]
-  target_audience_id integer [not null]
-  mission varchar [note: 'Глобальная цель существования и принципы, которыми руководствуется компания'] 
-  registered_at timestamp [note: 'дата регистрации бренда']
-  tone_of_voice varchar [note: 'Правила и стиль общения с аудиторией в текстах и поддержке']
+  
   brand_awareness float [note: 'доля целевой аудитории, которая узнает бренд']
   loyalty float [note: 'Готовность клиентов возвращаться и рекомендовать бренд другим']
   associations varchar [note: 'Устойчивые слова, образы и эмоции, которые возникают у людей при упоминании названия']
