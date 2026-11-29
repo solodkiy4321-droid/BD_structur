@@ -11,7 +11,7 @@ Table Market {
 Enum LegalForm {
   INDIVIDUAL
   SELF_EMPLOYED
-  SOLE_PROPRIETOR
+  INDIVIDUAL_ENTREPRENEUR
   LEGAL_ENTITY
 }
 Enum Channel {
@@ -127,6 +127,8 @@ Enum BusinessSegment {
   B2B
   B2C
   B2G
+  D2C
+  C2C
 }
 Enum FulfillmentModel {
   FBO
@@ -274,33 +276,95 @@ Table Brand {
   created_at timestamp
   updated_at timestamp
 }
-Table Product {
+
+Table Specialist {
   id integer [primary key, unique]
-  vendor_id integer [ref: > Vendor.id, not null]
-  sku varchar [note: 'артикул']
-  barcode varchar [note: 'GTIN']
 
   created_at timestamp
   updated_at timestamp
 }
-Table Vendor {
+Table user_government_ids {
   id integer [primary key, unique]
-  fulfillment_model FulfillmentModel
-  registered_at timestamp
+  Legal_entity_id integer [ref: > Legal_entity.id, not null]
+  country_code varchar [note: 'Код страны по ISO 3166-1 alpha-2 (например, RU, BY, US)']
+  type varchar [note: 'Тип документа (например, INN, SNILS, PASSPORT, SSN)']
+  value varchar [note: 'Значение (нормализованное, без пробелов и дефисов)']
+  issued_at timestamp [note: 'Дата выдачи']
+  expires_at timestamp [note: 'Срок действия']
   created_at timestamp
   updated_at timestamp
 }
+Enum Legal_personality_status {
+  GENERAL_CAPACITY [note: 'организация вправе заниматься любыми видами деятельности, не запрещёнными законом']
+  SPECIAL_CAPACITY [note: 'организация вправе вести только деятельность, прямо предусмотренную законом и учредительными документами']
+  SPECIAL_MODE [note: 'например, резидент свободной экономической зоны, участник технопарка, субъект естественной монополии или лицензиат']
+}
+Enum Form_activity {
+  COMMERCIAL
+  UNCOMMERCIAL
+}
+Enum Register_status {
+  ACTIVE
+  REORGANIZATION
+  LIQUIDATION
+  EXCLUDED
+  BANKRUPTCY 
+}
+Table Addres {
+  id integer [primary key, unique]
+  legal_entity_id integer [ref: > Legal_entity.id, not null]
+  name_entity varchar [not null]
+  country varchar [not null]
+  region varchar [not null]
+  city varchar [not null]
+  street varchar [not null]
+  house varchar [not null]
+  apartment varchar
+  created_at timestamp
+  updated_at timestamp
+}
+Table Messenger {
+  id integer [primary key, unique]
+  communication_means_id integer [ref: > Communication_means.id, not null]
+  username varchar
+  platform_name varchar
+  channel_name varchar
+  group_name varchar
+  created_at timestamp
+  updated_at timestamp
+}
+Table Communication_means {
+  id integer [primary key, unique]
+  legal_entity_id integer [ref: - Legal_entity.id, unique]
+  telephone varchar
+  email varchar
+  web_site_url varchar
+  created_at timestamp
+  updated_at timestamp
+}
+Table Legal_entity {
+  id integer [primary key, unique]
+  registered_at timestamp
+  fulfillment_model FulfillmentModel
+  full_name varchar [not null]
+  abbreviated_name varchar
+  legal_personality_status Legal_personality_status [note: 'объем правоспособности']
+  form_activity Form_activity [note: 'характер деятельности и форма']
+  register_status Register_status [note: 'состояние в реестре (жизненный цикл)']
+  registered_address varchar 
+
+  created_at timestamp
+  updated_at timestamp
+}
+
 Table Subject {
   id integer [primary key, unique]
   market_id integer [ref: > Market.id, not null]
-  public_name varchar [not null]
-  geo_id integer
-  primary_language varchar [not null]
+  primary_language varchar 
   primary_contact Channel [note: 'Основной способ идентификации во внешней среде']
   market_tier float [note: 'Относительный размер субъекта на рынке']
   market_focus BusinessSegment
   legal_status LegalForm [not null]
-  is_resident bool 
   created_at timestamp
   updated_at timestamp
 }
