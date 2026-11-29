@@ -1,3 +1,4 @@
+
 Table Market {
   id integer [primary key, unique]
   macroregion varchar
@@ -163,7 +164,7 @@ Enum Archetype{
 }
 Table Archetype {
   id integer [primary key, unique]
-  brand_id integer [ref: > Brand.id, not null]
+  brand_id integer [ref: > Brand.id,ref: > Brand_character.id, not null]
   archetype Archetype
   share float [note: 'доля архетипа в общей куче']
   created_at timestamp
@@ -173,6 +174,76 @@ Table Brand_aliase {
   id integer [primary key, unique]
   brand_id integer [ref: > Brand.id, not null]
   brand_name varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+Enum RegistrationStatus {
+  SUBMITTED
+  REGISTERED
+  EXPIRED
+}
+Enum PersonForm {
+  HUMAN
+  ANTROPOMORPHIC_ANIMAL
+  MYTHOLOGICAL_CREATURE
+  ROBOT
+  ABSTRACT_FIGURE
+  LIFE_PRODUCT
+}
+Enum Temperament {
+  PHLEGMATIC
+  CHOLERIC
+  MELANCHOLIC
+  SANGUINIC
+}
+Table Brand_character {
+  id integer [primary key, unique]
+  brand_id integer [ref: - Brand.id, unique]
+  name varchar [not null]
+  origin varchar [note: 'Откуда герой появился, где живет, чем занимался до встречи с брендом и как в него попал']
+  age integer
+  social_status varchar
+  profession varchar [note: 'Род занятий внутри мира бренда']
+  form PersonForm
+  anatomy_and_proportions varchar [note: 'Соотношение головы и тела, телосложение, рост и силуэт']
+  facial_features_and_expressions varchar [note: 'Форма глаз, бровей, рта и носа, от которых напрямую зависит считываемость эмоций']
+  wardrobe_and_accessories varchar [note: 'Повседневная одежда, рабочая униформа, сменные образы под сезоны и фирменные «якоря»']
+  color_palette jsonb [note: 'Основные и акцентные цвета персонажа, соотнесенные с брендбуком компании']
+  performance_style varchar [note: 'Графическая техника (плоский вектор, объемное 3D, покадровая 2D-анимация, пластилин, гравюра) и фактура материалов']
+  body_language varchar [note: 'Характерная осанка, походка, жестикуляция и динамика движений']
+  temperament Temperament
+  values varchar [note: 'Во что герой искренне верит, ради чего просыпается по утрам и какую пользу хочет принести людям']
+  superpowers varchar [note: 'Навыки, таланты или экспертные знания, за счет которых он помогает пользователю решать задачи']
+  imperfections varchar [note: 'Небольшие недостатки, бытовые привычки или уязвимости (например, любовь к сладкому, рассеянность или страх высоты)']
+  behavioral_patterns jsonb [note: 'Как он действует в стрессе, как празднует успех, как реагирует на ошибки пользователя и что делает в свободное время.']
+  tone_of_voice varchar [note: 'Эмоциональный окрас высказываний: теплый и поддерживающий, дерзкий и ироничный, лаконичный и деловой или восторженный.']
+  lexicon jsonb [note: 'Уровень сложности языка, использование сленга, профессиональных терминов, метафор или неологизмов']
+  syntax varchar [note: 'Предпочитает ли герой короткие рубленые фразы, развернутые объяснения, риторические вопросы или обращения на «ты» и «вы»']
+  sound_design varchar [note: 'Тембр, высота голоса, темп речи, акцент, смех и характерные звуковые эффекты при движении. Аудиальный образ должен органично совпадать с внешностью и возрастом героя']
+  business_task varchar [note: 'Зачем персонаж нужен компании: повышать узнаваемость на полке, снижать барьер входа в сложный IT-продукт, развлекать в соцсетях или удерживать внимание в онбординге']
+  role_in_relation_to_the_client varchar [note: 'Кем он выступает для пользователя — равным другом, терпеливым учителем, личным помощником, строгим тренером или источником вдохновения']
+  presence_map varchar [note: 'Где именно живет герой: на упаковке, в мобильном приложении, в чат-боте поддержки, в рекламных роликах, на мерче или в виде ростовой куклы на ивентах']
+  connection_to_the_product varchar [note: 'Каким образом персонаж демонстрирует преимущества товара или услуги без навязчивых прямых продаж']
+  behavioral_taboos varchar [note: 'Темы, шутки, эмоции и действия, которые герою категорически запрещены']
+  visual_limitations jsonb [note: 'Правила масштабирования, запрет на искажение пропорций, недопустимые цветовые сочетания и требования к охранному полю вокруг фигуры']
+  evolution varchar [note: 'Насколько сильно персонаж может меняться со временем']
+
+  created_at timestamp
+  updated_at timestamp
+}
+Table Brand_physycal_attributes {
+  id integer [primary key, unique]
+  logo_url varchar [note: 'путь на диске с логотипом']
+  logo_vector_url varchar [note: 'ссылка на исходник логотипа в векторном формате (SVG, AI, EPS) для печати и масштабирования']
+  registration_number varchar [note: 'официальный номер свидетельства о регистрации товарного знака']
+  application_number varchar [note: 'если знак проходит экспертизу']
+  status RegistrationStatus [note: 'этап оформления товарного знака']
+  expiry_date timestamp [note: 'дата истечения товарного знака']
+  owner_name varchar [note: 'наименование правообладателя']
+
+  color_palette jsonb [note: 'фирменная цветовая палитра']
+  typography jsonb
+
   created_at timestamp
   updated_at timestamp
 }
