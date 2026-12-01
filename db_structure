@@ -368,9 +368,59 @@ Table Subject {
   created_at timestamp
   updated_at timestamp
 }
+
+Enum ObjectType {
+  good
+  service 
+  digital_product
+  event
+  asset_or_right
+}
+
+Enum ObjectLifecycleStatus{
+  draft
+  in_development
+  active
+  seasonal_pause
+  out_of_stock
+  archived
+}
+
+Enum PricingModel{
+  one_time
+  subscription
+  usage_based
+  freemium
+  commission_fee
+  auction_or_bid
+}
+
 Table Object {
   id integer [primary key, unique]
-  Market_id integer [ref: > Market.id, not null]
+  market_id integer [ref: > Market.id, not null]
+  subject_id integer [ref: > Subject.id, not null]
+  brand_id integer [ref: > Brand.id, not null]
+  sector_id integer [ref: > Sector.id, not null]
+  industry_id integer [ref: > Industry.id, not null]
+
+  object_type ObjectType [not null]
+  status ObjectLifecycleStatus [not null]
+  name varchar [not null]
+  sku_or_code varchar [note: 'артикул, внутренний код или идентификатор объекта']
+  short_description varchar
+  attributes jsonb [note: 'гибкие характеристики под конкретный тип объекта']
+  target_segments jsonb [note: 'целевые сегменты / аудитория объекта']
+  primary_channel_id integer [ref: > Channel.id, note: 'основной канал сбыта или взаимодействия', not null]
+
+  created_at timestamp
+  updated_at timestamp
+}
+Table Object_channel {
+  id integer [primary key, unique]
+  object_id integer [ref: > Object.id, not null]
+  channel_id integer [ref: > Channel.id, not null]
+  role varchar [note: 'роль канала для объекта: acquisition, sales, support, retention']
+  external_url varchar
   created_at timestamp
   updated_at timestamp
 }
