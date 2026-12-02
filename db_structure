@@ -398,10 +398,6 @@ Enum PricingModel{
 Table Object {
   id integer [primary key, unique]
   market_id integer [ref: > Market.id, not null]
-  subject_id integer [ref: > Subject.id, not null]
-  brand_id integer [ref: > Brand.id, not null]
-  sector_id integer [ref: > Sector.id, not null]
-  industry_id integer [ref: > Industry.id, not null]
 
   object_type ObjectType [not null]
   status ObjectLifecycleStatus [not null]
@@ -410,20 +406,26 @@ Table Object {
   short_description varchar
   attributes jsonb [note: 'гибкие характеристики под конкретный тип объекта']
   target_segments jsonb [note: 'целевые сегменты / аудитория объекта']
-  primary_channel_id integer [ref: > Channel.id, note: 'основной канал сбыта или взаимодействия', not null]
+
 
   created_at timestamp
   updated_at timestamp
 }
-Table Object_channel {
-  id integer [primary key, unique]
+
+Table Object_offer {
+  id integer [primary key, not null]
   object_id integer [ref: > Object.id, not null]
-  channel_id integer [ref: > Channel.id, not null]
-  role varchar [note: 'роль канала для объекта: acquisition, sales, support, retention']
-  external_url varchar
+  price_segment PriceSegment
+  pricing_model PricingModel [not null]
+  bace_price decimal
+  min_price decimal
+  max_price decimal
+  fulfillment_model FulfillmentModel [note: 'актуально для товаров и поставок']
+  is_activ boolean [not null]
   created_at timestamp
   updated_at timestamp
 }
+
 Table Infrastructure {
   id integer [primary key, unique]
   Market_id integer [ref: - Market.id, unique]
